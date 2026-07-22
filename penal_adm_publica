@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado PC-DF - Crimes Contra a Administração Pública</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .code-font {
+            font-family: 'JetBrains+Mono', monospace;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .gradient-border {
+            border-image: linear-gradient(to right, #3b82f6, #06b6d4) 1;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden custom-scrollbar">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900/90 border-b border-slate-800 backdrop-blur-md sticky top-0 z-40 px-4 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-blue-600/20 border border-blue-500/30 rounded-xl text-blue-400">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                        Simulado PC-DF <span class="text-xs font-semibold px-2 py-0.5 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">Agente de Custódia</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Direito Penal • Aulas 10 e 11 • Banca Cebraspe (Certo / Errado)</p>
+                </div>
+            </div>
+
+            <!-- Global Controls & Stats -->
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <!-- Mode Toggle -->
+                <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
+                    <button id="btnModeStudy" onclick="setMode('study')" class="px-3 py-1.5 rounded-md font-medium transition-all bg-blue-600 text-white shadow-sm">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 inline mr-1"></i> Modo Estudo
+                    </button>
+                    <button id="btnModeExam" onclick="setMode('exam')" class="px-3 py-1.5 rounded-md font-medium transition-all text-slate-400 hover:text-white">
+                        <i data-lucide="timer" class="w-3.5 h-3.5 inline mr-1"></i> Modo Simulado
+                    </button>
+                </div>
+
+                <!-- Scoring Toggle -->
+                <button id="btnScoreToggle" onclick="toggleScoringMethod()" class="px-3 py-1.5 bg-slate-800 border border-slate-700 hover:border-slate-600 rounded-lg text-slate-300 flex items-center gap-1.5 transition-all">
+                    <i data-lucide="calculator" class="w-3.5 h-3.5 text-yellow-400"></i>
+                    <span>Regra: <strong id="scoreRuleLabel" class="text-yellow-400">Cebraspe (-1)</strong></span>
+                </button>
+
+                <!-- Timer (visible in exam mode) -->
+                <div id="timerContainer" class="hidden px-3 py-1.5 bg-slate-900 border border-amber-500/30 rounded-lg text-amber-400 font-mono font-bold items-center gap-1.5">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span id="timerDisplay">00:00:00</span>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 flex flex-col lg:flex-row gap-6">
+
+        <!-- Left Column: Quiz Interaction -->
+        <main class="flex-1 flex flex-col gap-6 min-w-0">
+
+            <!-- Progress Bar Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
+                    <span class="flex items-center gap-1.5 text-slate-300">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> Progresso do Simulado
+                    </span>
+                    <span id="progressPercentageText" class="text-blue-400">0% concluído</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                    <div id="progressBarFill" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-2.5 rounded-full transition-all duration-300 w-0"></div>
+                </div>
+
+                <!-- Stats Counters -->
+                <div class="grid grid-cols-4 gap-2 mt-4 text-center">
+                    <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                        <span class="block text-xs text-slate-500">Respondidas</span>
+                        <span id="statAnswered" class="text-sm font-bold text-slate-200">0 / 30</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                        <span class="block text-xs text-emerald-500/80">Certas</span>
+                        <span id="statCorrect" class="text-sm font-bold text-emerald-400">0</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                        <span class="block text-xs text-rose-500/80">Erradas</span>
+                        <span id="statIncorrect" class="text-sm font-bold text-rose-400">0</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                        <span class="block text-xs text-yellow-500/80">Pontuação Líquida</span>
+                        <span id="statNetScore" class="text-sm font-bold text-yellow-400">0.0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="questionCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between flex-1 relative">
+                
+                <!-- Question Header -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span id="qNumberBadge" class="bg-blue-600/20 text-blue-400 border border-blue-500/30 text-xs font-bold px-3 py-1 rounded-lg">
+                                QUESTÃO 01 DE 30
+                            </span>
+                            <span id="qTopicBadge" class="bg-slate-800 text-slate-300 text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-700">
+                                Aula 10 • Crimes Funcionais
+                            </span>
+                        </div>
+
+                        <button id="btnBookmark" onclick="toggleBookmarkCurrent()" class="text-xs text-slate-400 hover:text-yellow-400 flex items-center gap-1.5 transition-colors bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                            <span id="bookmarkText">Marcar p/ Revisar</span>
+                        </button>
+                    </div>
+
+                    <!-- Statement -->
+                    <div class="my-4">
+                        <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase mb-2">Situação Hipotética / Enunciado</p>
+                        <div id="qStatement" class="text-slate-100 text-base sm:text-lg leading-relaxed font-normal bg-slate-950/50 p-5 rounded-xl border border-slate-800">
+                            Carregando questão...
+                        </div>
+                    </div>
+
+                    <!-- Option Buttons (Certo / Errado) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+                        <button id="btnOptCerto" onclick="submitAnswer('C')" class="group relative flex items-center justify-between p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-emerald-500/50 transition-all text-left">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold flex items-center justify-center text-sm group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
+                                    C
+                                </div>
+                                <span class="font-bold text-slate-200 group-hover:text-emerald-400 transition-colors">CERTO</span>
+                            </div>
+                            <div id="iconCertoCheck" class="hidden text-emerald-400">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                        </button>
+
+                        <button id="btnOptErrado" onclick="submitAnswer('E')" class="group relative flex items-center justify-between p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-rose-500/50 transition-all text-left">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 font-bold flex items-center justify-center text-sm group-hover:bg-rose-500 group-hover:text-slate-950 transition-colors">
+                                    E
+                                </div>
+                                <span class="font-bold text-slate-200 group-hover:text-rose-400 transition-colors">ERRADO</span>
+                            </div>
+                            <div id="iconErradoCheck" class="hidden text-rose-400">
+                                <i data-lucide="x-circle" class="w-6 h-6"></i>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Explanation Box -->
+                    <div id="explanationBox" class="hidden mt-6 bg-slate-950 border border-slate-800 rounded-xl p-5 text-sm leading-relaxed">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span id="feedbackBadge" class="px-2.5 py-0.5 rounded font-bold text-xs"></span>
+                                <span class="text-xs font-semibold text-slate-400">Gabarito Oficial: <strong id="officialGabarito" class="text-slate-200"></strong></span>
+                            </div>
+                            <span class="text-xs text-slate-500 font-mono">Fundamentação Jurídica</span>
+                        </div>
+                        <div id="explanationContent" class="text-slate-300 space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- Footer Navigation Buttons -->
+                <div class="flex items-center justify-between border-t border-slate-800 pt-5 mt-6">
+                    <button id="btnPrev" onclick="navigateQuestion(-1)" class="px-4 py-2 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-xl text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Anterior
+                    </button>
+
+                    <button id="btnClearCurrent" onclick="clearCurrentAnswer()" class="text-xs text-slate-400 hover:text-slate-200 underline">
+                        Limpar Resposta
+                    </button>
+
+                    <button id="btnNext" onclick="navigateQuestion(1)" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 transition-all shadow-lg shadow-blue-600/20">
+                        Próxima <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Right Column: Question Grid & Dashboard -->
+        <aside class="w-full lg:w-80 flex flex-col gap-6">
+
+            <!-- Question Grid Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="layout-grid" class="w-4 h-4 text-blue-400"></i> Grade de Questões
+                    </h3>
+                    <span class="text-xs text-slate-400 font-mono">30 itens</span>
+                </div>
+
+                <!-- Filter Pills -->
+                <div class="grid grid-cols-3 gap-1 p-1 bg-slate-950 rounded-lg border border-slate-800 mb-4 text-[10px] font-semibold text-center">
+                    <button onclick="setGridFilter('all')" id="filterBtnAll" class="py-1 rounded bg-slate-800 text-blue-400">Todas</button>
+                    <button onclick="setGridFilter('unanswered')" id="filterBtnUnanswered" class="py-1 rounded text-slate-400 hover:text-slate-200">Pendentes</button>
+                    <button onclick="setGridFilter('bookmarked')" id="filterBtnBookmarked" class="py-1 rounded text-slate-400 hover:text-slate-200">Revisar</button>
+                </div>
+
+                <!-- Questions Buttons Container -->
+                <div id="questionGrid" class="grid grid-cols-5 gap-2 max-h-72 overflow-y-auto custom-scrollbar p-1">
+                    <!-- Dynamic rendering of 30 buttons -->
+                </div>
+
+                <!-- Legend -->
+                <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-[11px] text-slate-400">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700 inline-block"></span> Não respondida
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Selecionada
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Acerto (Estudo)
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Erro (Estudo)
+                    </div>
+                </div>
+
+                <!-- Finish Exam Button -->
+                <button onclick="finishExam()" class="mt-5 w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="check-check" class="w-4 h-4"></i> Finalizar & Ver Resultado
+                </button>
+            </div>
+
+            <!-- Subject Shortcut Info Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl text-xs space-y-3">
+                <h4 class="font-bold text-slate-200 flex items-center gap-2">
+                    <i data-lucide="book-marked" class="w-4 h-4 text-amber-400"></i> Distribuição dos Tópicos
+                </h4>
+                <div class="space-y-2 text-slate-400">
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
+                        <span>Aula 10: Crimes Funcionais</span>
+                        <span class="font-mono text-slate-200">Q01 a Q15</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/60">
+                        <span>Aula 11: Crimes por Particular</span>
+                        <span class="font-mono text-slate-200">Q16 a Q30</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1">
+                        <span>Jurisprudência STF/STJ & Súmulas</span>
+                        <span class="font-mono text-blue-400">Transversal</span>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- Final Result Modal -->
+    <div id="resultModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl overflow-y-auto max-h-[90vh] custom-scrollbar">
+            
+            <div class="text-center pb-6 border-b border-slate-800">
+                <div class="inline-flex p-3 bg-blue-500/10 border border-blue-500/20 rounded-2xl text-blue-400 mb-3">
+                    <i data-lucide="trophy" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-white">Relatório de Desempenho</h2>
+                <p class="text-xs text-slate-400 mt-1">Resultado consolidado do simulado estilo Cebraspe</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6 text-center">
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <span class="block text-xs text-slate-500">Respondidas</span>
+                    <span id="resTotalAnswered" class="text-lg font-black text-slate-200">0</span>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <span class="block text-xs text-emerald-400">Certas</span>
+                    <span id="resCorrect" class="text-lg font-black text-emerald-400">0</span>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <span class="block text-xs text-rose-400">Erradas</span>
+                    <span id="resIncorrect" class="text-lg font-black text-rose-400">0</span>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <span class="block text-xs text-yellow-400">Pontuação Líquida</span>
+                    <span id="resNetScore" class="text-xl font-black text-yellow-400">0</span>
+                </div>
+            </div>
+
+            <!-- Detailed Performance Metrics -->
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3 mb-6">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Aproveitamento Bruto (Acertos / Respondidas):</span>
+                    <span id="resAccBruto" class="font-bold text-slate-200">0%</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Aproveitamento Líquido (Cebraspe / 30 pts):</span>
+                    <span id="resAccLiquido" class="font-bold text-yellow-400">0%</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Tempo Total Decorrido:</span>
+                    <span id="resTimeSpent" class="font-mono text-blue-400">00:00</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="closeResultModal()" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs rounded-xl transition-all">
+                    Revisar Questões
+                </button>
+                <button onclick="restartQuiz()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reiniciar Simulado
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        // 30 High-Yield Questions Database based on Estratégia Concursos Aulas 10 & 11 (PC-DF)
+        const questionsData = [
+            // AULA 10 - CRIMES FUNCIONAIS (1 a 15)
+            {
+                id: 1,
+                topic: "Aula 10 • Peculato de Uso",
+                statement: "O servidor público que utiliza veículo oficial da repartição exclusivamente para transporte pessoal sem dilapidar o patrimônio público responde por peculato-desvio (art. 312, caput, 2ª parte do CP), haja vista ter desviado bem público de que tinha a posse em razão do cargo.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>O mero 'peculato de uso' de bens infungíveis sem a intenção de incorporação ao patrimônio pessoal e sem dilapidação é considerado atípico na esfera penal (constituindo apenas ilícito administrativo/improbidade). A exceção ocorre no âmbito dos Prefeitos Municipais (Decreto-Lei 201/67), que possuem tipo específico de peculato de uso."
+            },
+            {
+                id: 2,
+                topic: "Aula 10 • Peculato Culposo",
+                statement: "No crime de peculato culposo, a reparação do dano efetuada pelo agente antes do trânsito em julgado da sentença condenatória extingue a punibilidade; todavia, se realizada após o trânsito em julgado, reduz pela metade a pena imposta.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Nos exatos termos do art. 312, § 3º do Código Penal: 'No caso do parágrafo anterior [peculato culposo], a reparação do dano, se precede à sentença irrecorrível, extingue a punibilidade; se lhe é posterior, reduz de metade a pena imposta'."
+            },
+            {
+                id: 3,
+                topic: "Aula 10 • Inserção de Dados Falsos (Art. 313-A)",
+                statement: "O crime de inserção de dados falsos em sistema de informações (art. 313-A do CP) exige que o agente seja funcionário público autorizado. Trata-se de crime formal que se consuma no momento da inserção ou alteração dos dados, independentemente da efetiva obtenção da vantagem indevida ou da ocorrência do dano.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>O art. 313-A exige o sujeito ativo qualificado ('funcionário autorizado'). É crime formal e de dolo específico ('com o fim de obter vantagem indevida... ou causar dano'), consumando-se com a simples inserção/alteração sem necessidade de produção do resultado naturalístico."
+            },
+            {
+                id: 4,
+                topic: "Aula 10 • Concussão vs. Corrupção Passiva",
+                statement: "Se um policial militar exigir quantia em dinheiro para não confeccionar um auto de infração de trânsito, restará configurado o crime de concussão. Todavia, se o mesmo policial apenas solicitar a vantagem indevida ou aceitar a promessa de seu pagamento, responderá por corrupção passiva.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>A diferenciação central entre concussão (art. 316) e corrupção passiva (art. 317) reside no núcleo do tipo: a concussão exige a conduta imperativa de EXIGIR vantagem indevida, enquanto a corrupção passiva se perfaz com os verbos SOLICITAR, RECEBER ou ACEITAR PROMESSA."
+            },
+            {
+                id: 5,
+                topic: "Aula 10 • Corrupção Passiva (Jurisprudência)",
+                statement: "Segundo o entendimento consolidado do STF e do STJ, a caracterização do delito de corrupção passiva (art. 317) exige obrigatoriamente a comprovação de nexo de causalidade direto com ato de ofício concreto que esteja na esfera de atribuição imediata do funcionário público.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>Conforme pacificado pelo STF e STJ, a corrupção passiva é crime formal que se consuma com a solicitação, recebimento ou aceite da promessa em razão da função pública. Não se exige que o ato de ofício seja praticado nem mesmo que esteja estritamente dentro da competência formal do agente, bastando a facilidade decorrente do cargo."
+            },
+            {
+                id: 6,
+                topic: "Aula 10 • Prevaricação vs. Condescendência",
+                statement: "O superior hierárquico que, por sentimento de indulgência ou compaixão, deixa de responsabilizar subordinado que cometeu infração no exercício do cargo, comete o crime de prevaricação.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>A conduta de deixar de responsabilizar subordinado por INDULGÊNCIA (clemência/piedade) tipifica expressamente o crime de Condescendência Criminosa (art. 320 do CP). A Prevaricação (art. 319) exige o dolo específico de satisfazer 'interesse ou sentimento pessoal'."
+            },
+            {
+                id: 7,
+                topic: "Aula 10 • Prevaricação Imprópria (Art. 319-A)",
+                statement: "No crime de prevaricação imprópria (art. 319-A do CP), consistente em deixar o diretor de penitenciária ou agente público de cumprir o seu dever de vedar ao preso o acesso a aparelho celular, dispensa-se a demonstração do dolo específico de satisfazer interesse ou sentimento pessoal.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Ao contrário do tipo tradicional da prevaricação (art. 319), o art. 319-A não incluiu na sua redação a exigência do elemento subjetivo especial do tipo ('para satisfazer interesse ou sentimento pessoal'). Trata-se de delito de dolo genérico."
+            },
+            {
+                id: 8,
+                topic: "Aula 10 • Conceito de Funcionário Público (Art. 327)",
+                statement: "Para os fins do Direito Penal, considera-se funcionário público quem, embora transitoriamente e sem remuneração, exerce cargo, emprego ou função pública. Nesse viés, segundo orientação do STJ, o advogado nomeado como defensor dativo equipara-se a funcionário público para fins penais.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>O conceito penal de funcionário público (art. 327) é amplíssimo e abrange o exercício transitório e não remunerado. O STJ consolidou que o advogado dativo, ao exercer a defesa técnica custeada pelo Estado na ausência de Defensoria, exerce função pública para fins penais."
+            },
+            {
+                id: 9,
+                topic: "Aula 10 • Tutores e Curadores Dativos",
+                statement: "Segundo a jurisprudência do Superior Tribunal de Justiça, os tutores e curadores dativos, por desempenharem um munus público relevante por determinação judicial, são equiparados a funcionários públicos para fins de responsabilização penal por crimes funcionais.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>O STJ entende que tutores e curadores dativos exercem mero 'munus publicum' (múnus privado de relevante interesse público), não desempenhando função pública propriamente dita nem pertencendo às entidades da administração. Portanto, NÃO são funcionários públicos para fins penais."
+            },
+            {
+                id: 10,
+                topic: "Aula 10 • Majorante do Art. 327, § 2º",
+                statement: "A pena dos crimes funcionais será aumentada da terça parte se o autor for ocupante de cargo em comissão ou de função de direção ou assessoramento de órgão da administração direta, autarquia, empresa pública, sociedade de economia mista ou fundação instituída pelo poder público.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Texto exato do art. 327, § 2º do CP, que estabelece a causa de aumento de 1/3 para cargos em comissão ou funções de direção/assessoramento na administração direta ou indireta."
+            },
+            {
+                id: 11,
+                topic: "Aula 10 • Insignificância e Súmula 599 do STJ",
+                statement: "De acordo com o enunciado da Súmula 599 do STJ, o princípio da insignificância é inaplicável aos crimes contra a Administração Pública. Essa vedação possui caráter absoluto na jurisprudência do STJ, que não admite exceções sob qualquer pretexto em crimes funcionais.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>Apesar do teor literal da Súmula 599/STJ, a jurisprudência do STF (e excepcionalmente do próprio STJ) admite mitigação em casos raros e pecualiares, como em situações de restituição do bem irrisório antes de qualquer apuração sem prejuízo moral/financeiro relevante ao erário."
+            },
+            {
+                id: 12,
+                topic: "Aula 10 • Classificação dos Crimes Funcionais",
+                statement: "Nos crimes funcionais próprios, a ausência da qualidade de funcionário público no sujeito ativo conduz à atipicidade absoluta do fato; por outro lado, nos crimes funcionais impróprios, a ausência da condição funcional opera a desclassificação da conduta para delito comum.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Essa é a conceituação doutrinária exata. Exemplo de próprio: Prevaricação (sem funcionário público, vira indiferente penal). Exemplo de impróprio: Peculato-furto (sem funcionário público, desclassifica para Furto do art. 155)."
+            },
+            {
+                id: 13,
+                topic: "Aula 10 • Corrupção Passiva Privilegiada",
+                statement: "No crime de corrupção passiva privilegiada (art. 317, § 2º do CP), o funcionário público pratica, omite ou retarda ato de ofício cedendo a pedido ou influência de outrem, agindo sem pretender ou receber qualquer vantagem indevida.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>O art. 317, § 2º prevê forma abrandada (detenção de 3 meses a 1 ano) para quando o funcionário age não por vantagem pecuniária ou indevida, mas unicamente cedendo a pedido ou influência de terceiro."
+            },
+            {
+                id: 14,
+                topic: "Aula 10 • Excesso de Exação Qualificado",
+                statement: "Configura o crime de excesso de exação qualificado (art. 316, § 2º do CP) a conduta do funcionário público que exige tributo indevido e, posteriormente, desvia em proveito próprio ou alheio o que recebeu indevidamente para recolher aos cofres públicos.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>O § 1º do art. 316 tipifica a exigência indevida de tributo (excesso de exação simples), e o § 2º qualifica o crime quando o funcionário desvia o valor recolhido em proveito próprio ou alheio."
+            },
+            {
+                id: 15,
+                topic: "Aula 10 • Facilitação de Contrabando/Descaminho",
+                statement: "O crime de facilitação de contrabando ou descaminho (art. 318 do CP) é de natureza material, consumando-se apenas no momento em que o particular efetivamente logra êxito em introduzir ou retirar a mercadoria do território nacional.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>O crime do art. 318 é FORMAL. Consuma-se no momento em que o funcionário público presta a facilitação com infração do dever funcional, sendo irrelevante para a consumação do seu crime que o particular consiga ou não concretizar o contrabando/descaminho."
+            },
+
+            // AULA 11 - CRIMES POR PARTICULAR (16 a 30)
+            {
+                id: 16,
+                topic: "Aula 11 • Usurpação de Função Pública",
+                statement: "Para a caracterização do crime de usurpação de função pública (art. 328 do CP), basta que o particular se intitule ou se passe por funcionário público perante terceiros, sendo prescindível a efetiva realização de atos inerentes à função.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>A mera conduta de intitular-se funcionário público sem praticar atos configura a contravenção penal do art. 45 da LCP. O crime do art. 328 do CP exige expressamente que o particular 'pratique ato' inerente à função pública."
+            },
+            {
+                id: 17,
+                topic: "Aula 11 • Crime de Resistência",
+                statement: "A oposição passiva de um indivíduo à abordagem policial, consistente em empreender fuga a pé sem desferir golpes nem ameaçar os agentes públicos, configura o crime de resistência (art. 329 do CP).",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>O crime de resistência exige obrigatoriamente a resistência ATIVA, praticada mediante violência ou ameaça contra o funcionário encarregado da execução do ato legal. A fuga ou resistência passiva não preenchem o tipo do art. 329."
+            },
+            {
+                id: 18,
+                topic: "Aula 11 • Desobediência em Blitz (STJ Repetitivo 1060)",
+                statement: "Segundo a tese firmada pelo STJ no Tema Repetitivo 1060, a desobediência à ordem de parada emitida por agente de trânsito em fiscalização de rotina configura o crime de desobediência previsto no art. 330 do CP.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>No Tema Repetitivo 1060, o STJ estabeleceu que o descumprimento de ordem de parada em blitz de trânsito rotineira constitui apenas infração administrativa (art. 195 do CTB). O crime do art. 330 exige que a ordem ocorra no contexto de policiamento ostensivo e repressivo à criminalidade."
+            },
+            {
+                id: 19,
+                topic: "Aula 11 • Desacato e ADPF 496 do STF",
+                statement: "O Supremo Tribunal Federal, no julgamento da ADPF 496, confirmou que o crime de desacato (art. 331 do CP) foi recepcionado pela Constituição Federal de 1988 e é compatível com a Convenção Americana sobre Direitos Humanos.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Tanto o STF (ADPF 496) quanto a 3ª Seção do STJ pacificaram que o delito de desacato continua em pleno vigor no ordenamento jurídico nacional, não violando a liberdade de expressão."
+            },
+            {
+                id: 20,
+                topic: "Aula 11 • Tráfico de Influência (Art. 332)",
+                statement: "No crime de tráfico de influência (art. 332 do CP), o particular que paga a vantagem solicitada pelo agente na ilusão de que este realmente influenciará o funcionário público responde como coautor do crime de corrupção ativa.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>O particular que paga a vantagem no tráfico de influência é considerado VÍTIMA do crime (corruptor putativo). Ele é enganado pelo sujeito ativo que 'vende fumaça' (*venditio fumi*), não respondendo nem por tráfico nem por corrupção."
+            },
+            {
+                id: 21,
+                topic: "Aula 11 • Corrupção Ativa e Autonomia dos Crimes",
+                statement: "Se um motorista oferecer dinheiro a um policial para não ser autuado, o particular responderá por corrupção ativa (art. 333 do CP). Se o policial aceitar a vantagem, responderá por corrupção passiva (art. 317 do CP), tratando-se de crimes autônomos e de concurso bilateral não obrigatório.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>O Código Penal adotou a Teoria Pluralista mitigada nos crimes de corrupção: o particular responde por corrupção ativa e o funcionário por passiva em tipos penais completamente independentes."
+            },
+            {
+                id: 22,
+                topic: "Aula 11 • Descaminho vs. Contrabando",
+                statement: "O crime de descaminho (art. 334 do CP) envolve a fraude no pagamento de tributos devidos pela entrada ou saída de mercadoria permitida (lícita), enquanto o crime de contrabando (art. 334-A do CP) diz respeito à importação ou exportação de mercadoria proibida.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Diferença fundamental: Descaminho = iludimento tributário de produto LÍCITO. Contrabando = importação/exportação de produto PROIBIDO ou ilícito."
+            },
+            {
+                id: 23,
+                topic: "Aula 11 • Descaminho e Súmula Vinculante 24",
+                statement: "A consumação do crime de descaminho depende do prévio encerramento do processo administrativo-fiscal e do lançamento definitivo do crédito tributário, nos termos da Súmula Vinculante 24 do STF.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>O descaminho é crime FORMAL e se consuma com a liberação/transposição da mercadoria sem a devida quitação do imposto. Não se aplica a Súmula Vinculante 24 ao descaminho (apenas aos crimes do art. 1º da Lei 8.137/90 e previdenciários materiais)."
+            },
+            {
+                id: 24,
+                topic: "Aula 11 • Insignificância no Descaminho",
+                statement: "No crime de descaminho, o STF e o STJ admitem a aplicação do princípio da insignificância caso o montante de tributo iludido não ultrapasse R$ 20.000,00, salvo se verificada a reiteração delitiva ou habitualidade criminosa do agente.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Entendimento pacificado nos Tribunais Superiores que fixou o patamar de R$ 20.000,00 para débitos fiscais federais na incidência da insignificância no descaminho, afastando-a em caso de habitualidade."
+            },
+            {
+                id: 25,
+                topic: "Aula 11 • Contrabando de Cigarros (Tema 1143 STJ)",
+                statement: "Ainda que em regra não se aplique o princípio da insignificância ao delito de contrabando, o STJ e o STF admitem excepcionalmente a sua incidência na importação não autorizada de cigarros quando a quantidade apreendida não exceder a 1.000 (um mil) maços.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Conforme tese firmada no Tema Repetitivo 1143 do STJ: 'A importação não autorizada de cigarros em quantidade não superior a 1.000 maços enseja a aplicação do princípio da insignificância'."
+            },
+            {
+                id: 26,
+                topic: "Aula 11 • Sonegação Previdenciária e SV 24",
+                statement: "O delito de sonegação de contribuição previdenciária (art. 337-A do CP) possui natureza material, dependendo a sua consumação do lançamento definitivo do débito fiscal na esfera administrativa, aplicando-se o enunciado da Súmula Vinculante 24.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Diferente da apropriação indébita previdenciária, o art. 337-A é crime tributário MATERIAL (Tese 11, Edição 81 do STJ), incidindo perfeitamente a Súmula Vinculante 24 do STF."
+            },
+            {
+                id: 27,
+                topic: "Aula 11 • Insignificância nos Crimes Previdenciários",
+                statement: "Assim como ocorre no crime de descaminho, a jurisprudência pacífica do STF e do STJ autoriza amplamente a aplicação do princípio da insignificância ao delito de sonegação de contribuição previdenciária (art. 337-A) até o patamar de R$ 20.000,00.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>O STF e o STJ possuem entendimento firmado de que NÃO se aplica o princípio da insignificância aos crimes contra a Previdência Social (arts. 168-A e 337-A), pois a conduta afeta a subsistência financeira e o equilíbrio atuarial do sistema público."
+            },
+            {
+                id: 28,
+                topic: "Aula 11 • Devedor Contumaz e Extinção da Punibilidade",
+                statement: "A extinção da punibilidade pelo pagamento integral do débito tributário previdenciário não aproveita ao devedor declarado contumaz em decisão administrativa definitiva, nos termos das atualizações normativas do sistema fiscal.",
+                gabarito: "C",
+                explanation: "<strong>GABARITO: CERTO.</strong><br>Conforme alterações trazidas na legislação de integridade fiscal, o devedor contumaz não pode se beneficiar da extinção da punibilidade decorrente da denúncia espontânea ou quitação posterior."
+            },
+            {
+                id: 29,
+                topic: "Aula 11 • Crimes em Licitações no CP",
+                statement: "A Nova Lei de Licitações (Lei nº 14.133/2021) revogou os artigos do Código Penal sobre crimes em licitações e transferiu toda a disciplina penal para o texto extravagante da própria lei especial.",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>A Lei nº 14.133/2021 fez o caminho oposto: revogou os artigos da antiga Lei 8.666/93 e INSERIU o Capítulo II-B diretamente DENTRO do Código Penal (arts. 337-E a 337-P)."
+            },
+            {
+                id: 30,
+                topic: "Aula 11 • Inutilização de Livro/Documento (Art. 337)",
+                statement: "O servidor público que, valendo-se das facilidades do cargo, sonega ou inutiliza livro oficial sob sua custódia comete o crime do art. 337 do CP (Inutilização de livro ou documento por particular).",
+                gabarito: "E",
+                explanation: "<strong>GABARITO: ERRADO.</strong><br>Se o agente for funcionário público e agir nessa qualidade, responderá pelo crime funcional do art. 314 do CP (Extravio, sonegação ou inutilização de livro ou documento). O art. 337 destina-se a crimes praticados por PARTICULAR."
+            }
+        ];
+
+        // State Management Variables
+        let userAnswers = new Array(30).fill(null);
+        let userBookmarks = new Array(30).fill(false);
+        let currentIndex = 0;
+        let quizMode = 'study'; // 'study' or 'exam'
+        let useCebraspeRule = true; // true = Cebraspe (-1 for wrong), false = Traditional
+        let gridFilter = 'all'; // 'all', 'unanswered', 'bookmarked'
+        let timerInterval = null;
+        let secondsElapsed = 0;
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderGrid();
+            loadQuestion(0);
+            startTimer();
+        });
+
+        // Mode Controller
+        function setMode(mode) {
+            quizMode = mode;
+            const btnStudy = document.getElementById('btnModeStudy');
+            const btnExam = document.getElementById('btnModeExam');
+            const timerContainer = document.getElementById('timerContainer');
+
+            if (mode === 'study') {
+                btnStudy.className = "px-3 py-1.5 rounded-md font-medium transition-all bg-blue-600 text-white shadow-sm";
+                btnExam.className = "px-3 py-1.5 rounded-md font-medium transition-all text-slate-400 hover:text-white";
+                timerContainer.classList.add('hidden');
+                timerContainer.classList.remove('flex');
+            } else {
+                btnExam.className = "px-3 py-1.5 rounded-md font-medium transition-all bg-blue-600 text-white shadow-sm";
+                btnStudy.className = "px-3 py-1.5 rounded-md font-medium transition-all text-slate-400 hover:text-white";
+                timerContainer.classList.remove('hidden');
+                timerContainer.classList.add('flex');
+            }
+
+            // Refresh UI for current question
+            loadQuestion(currentIndex);
+            updateStats();
+        }
+
+        function toggleScoringMethod() {
+            useCebraspeRule = !useCebraspeRule;
+            document.getElementById('scoreRuleLabel').innerText = useCebraspeRule ? "Cebraspe (-1)" : "Simples (%)";
+            updateStats();
+        }
+
+        // Timer Logic
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const hrs = String(Math.floor(secondsElapsed / 3600)).padStart(2, '0');
+                const mins = String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, '0');
+                const secs = String(secondsElapsed % 60).padStart(2, '0');
+                document.getElementById('timerDisplay').innerText = `${hrs}:${mins}:${secs}`;
+            }, 1000);
+        }
+
+        // Question Loader
+        function loadQuestion(index) {
+            currentIndex = index;
+            const q = questionsData[index];
+
+            // Badges & Text
+            document.getElementById('qNumberBadge').innerText = `QUESTÃO ${String(index + 1).padStart(2, '0')} DE 30`;
+            document.getElementById('qTopicBadge').innerText = q.topic;
+            document.getElementById('qStatement').innerHTML = q.statement;
+
+            // Bookmark State
+            updateBookmarkButtonState();
+
+            // Navigation buttons states
+            document.getElementById('btnPrev').disabled = (index === 0);
+            document.getElementById('btnNext').innerText = (index === 29) ? "Revisar/Finalizar" : "Próxima";
+
+            // Reset options style
+            resetOptionButtons();
+
+            // Load saved answer state
+            const currentAnswer = userAnswers[index];
+            const explanationBox = document.getElementById('explanationBox');
+
+            if (currentAnswer !== null) {
+                highlightSelectedOption(currentAnswer);
+
+                if (quizMode === 'study') {
+                    showExplanation(q, currentAnswer);
+                } else {
+                    explanationBox.classList.add('hidden');
+                }
+            } else {
+                explanationBox.classList.add('hidden');
+            }
+
+            renderGrid();
+        }
+
+        function resetOptionButtons() {
+            const btnC = document.getElementById('btnOptCerto');
+            const btnE = document.getElementById('btnOptErrado');
+            
+            btnC.className = "group relative flex items-center justify-between p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-emerald-500/50 transition-all text-left";
+            btnE.className = "group relative flex items-center justify-between p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-rose-500/50 transition-all text-left";
+
+            document.getElementById('iconCertoCheck').classList.add('hidden');
+            document.getElementById('iconErradoCheck').classList.add('hidden');
+        }
+
+        function highlightSelectedOption(ans) {
+            resetOptionButtons();
+            if (ans === 'C') {
+                const btnC = document.getElementById('btnOptCerto');
+                btnC.className = "group relative flex items-center justify-between p-4 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-left";
+                document.getElementById('iconCertoCheck').classList.remove('hidden');
+            } else if (ans === 'E') {
+                const btnE = document.getElementById('btnOptErrado');
+                btnE.className = "group relative flex items-center justify-between p-4 rounded-xl border-2 border-rose-500 bg-rose-500/10 text-left";
+                document.getElementById('iconErradoCheck').classList.remove('hidden');
+            }
+        }
+
+        function submitAnswer(ans) {
+            userAnswers[currentIndex] = ans;
+            highlightSelectedOption(ans);
+
+            const q = questionsData[currentIndex];
+
+            if (quizMode === 'study') {
+                showExplanation(q, ans);
+            }
+
+            updateStats();
+            renderGrid();
+        }
+
+        function clearCurrentAnswer() {
+            userAnswers[currentIndex] = null;
+            resetOptionButtons();
+            document.getElementById('explanationBox').classList.add('hidden');
+            updateStats();
+            renderGrid();
+        }
+
+        function showExplanation(q, ans) {
+            const explanationBox = document.getElementById('explanationBox');
+            const feedbackBadge = document.getElementById('feedbackBadge');
+            const officialGabarito = document.getElementById('officialGabarito');
+            const explanationContent = document.getElementById('explanationContent');
+
+            const isCorrect = (ans === q.gabarito);
+
+            if (isCorrect) {
+                feedbackBadge.className = "px-2.5 py-0.5 rounded font-bold text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                feedbackBadge.innerText = "RESPOSTA CORRETA";
+            } else {
+                feedbackBadge.className = "px-2.5 py-0.5 rounded font-bold text-xs bg-rose-500/20 text-rose-400 border border-rose-500/30";
+                feedbackBadge.innerText = "RESPOSTA INCORRETA";
+            }
+
+            officialGabarito.innerText = q.gabarito === 'C' ? "CERTO" : "ERRADO";
+            explanationContent.innerHTML = q.explanation;
+            explanationBox.classList.remove('hidden');
+        }
+
+        // Navigation Controller
+        function navigateQuestion(step) {
+            const newIndex = currentIndex + step;
+            if (newIndex >= 0 && newIndex < 30) {
+                loadQuestion(newIndex);
+            } else if (newIndex >= 30) {
+                finishExam();
+            }
+        }
+
+        // Bookmarks / Flagging
+        function toggleBookmarkCurrent() {
+            userBookmarks[currentIndex] = !userBookmarks[currentIndex];
+            updateBookmarkButtonState();
+            renderGrid();
+        }
+
+        function updateBookmarkButtonState() {
+            const isBookmarked = userBookmarks[currentIndex];
+            const btn = document.getElementById('btnBookmark');
+            const text = document.getElementById('bookmarkText');
+
+            if (isBookmarked) {
+                btn.className = "text-xs text-yellow-400 font-semibold flex items-center gap-1.5 bg-yellow-400/10 px-2.5 py-1 rounded-lg border border-yellow-500/30";
+                text.innerText = "Marcada p/ Revisão";
+            } else {
+                btn.className = "text-xs text-slate-400 hover:text-yellow-400 flex items-center gap-1.5 transition-colors bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700";
+                text.innerText = "Marcar p/ Revisar";
+            }
+        }
+
+        // Grid Filtering
+        function setGridFilter(filter) {
+            gridFilter = filter;
+            document.querySelectorAll('[id^="filterBtn"]').forEach(btn => {
+                btn.className = "py-1 rounded text-slate-400 hover:text-slate-200";
+            });
+
+            if (filter === 'all') document.getElementById('filterBtnAll').className = "py-1 rounded bg-slate-800 text-blue-400 font-bold";
+            if (filter === 'unanswered') document.getElementById('filterBtnUnanswered').className = "py-1 rounded bg-slate-800 text-blue-400 font-bold";
+            if (filter === 'bookmarked') document.getElementById('filterBtnBookmarked').className = "py-1 rounded bg-slate-800 text-blue-400 font-bold";
+
+            renderGrid();
+        }
+
+        // Render Sidebar Question Grid
+        function renderGrid() {
+            const gridContainer = document.getElementById('questionGrid');
+            gridContainer.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const ans = userAnswers[idx];
+                const isBookmarked = userBookmarks[idx];
+
+                // Filter check
+                if (gridFilter === 'unanswered' && ans !== null) return;
+                if (gridFilter === 'bookmarked' && !isBookmarked) return;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => loadQuestion(idx);
+
+                let baseClass = "h-9 w-full rounded-lg text-xs font-bold transition-all relative flex items-center justify-center border ";
+
+                if (idx === currentIndex) {
+                    baseClass += "ring-2 ring-blue-400 border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-500/30 ";
+                } else if (ans !== null) {
+                    if (quizMode === 'study') {
+                        if (ans === q.gabarito) {
+                            baseClass += "bg-emerald-500/20 text-emerald-400 border-emerald-500/40 ";
+                        } else {
+                            baseClass += "bg-rose-500/20 text-rose-400 border-rose-500/40 ";
+                        }
+                    } else {
+                        baseClass += "bg-slate-700 text-slate-100 border-slate-600 ";
+                    }
+                } else {
+                    baseClass += "bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200 ";
+                }
+
+                btn.className = baseClass;
+                btn.innerText = String(idx + 1).padStart(2, '0');
+
+                // Bookmark Indicator Dot
+                if (isBookmarked) {
+                    const dot = document.createElement('span');
+                    dot.className = "absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-400 rounded-full border-2 border-slate-900";
+                    btn.appendChild(dot);
+                }
+
+                gridContainer.appendChild(btn);
+            });
+        }
+
+        // Stats Calculation
+        function calculateStats() {
+            let answered = 0;
+            let correct = 0;
+            let incorrect = 0;
+
+            userAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    answered++;
+                    if (ans === questionsData[idx].gabarito) {
+                        correct++;
+                    } else {
+                        incorrect++;
+                    }
+                }
+            });
+
+            let netScore = useCebraspeRule ? (correct - incorrect) : correct;
+            if (netScore < 0) netScore = 0;
+
+            const percentage = Math.round((answered / 30) * 100);
+
+            return { answered, correct, incorrect, netScore, percentage };
+        }
+
+        function updateStats() {
+            const stats = calculateStats();
+
+            document.getElementById('statAnswered').innerText = `${stats.answered} / 30`;
+            document.getElementById('statCorrect').innerText = stats.correct;
+            document.getElementById('statIncorrect').innerText = stats.incorrect;
+            document.getElementById('statNetScore').innerText = stats.netScore.toFixed(1);
+
+            document.getElementById('progressBarFill').style.width = `${stats.percentage}%`;
+            document.getElementById('progressPercentageText').innerText = `${stats.percentage}% concluído`;
+        }
+
+        // Exam Completion and Modal
+        function finishExam() {
+            const stats = calculateStats();
+
+            document.getElementById('resTotalAnswered').innerText = stats.answered;
+            document.getElementById('resCorrect').innerText = stats.correct;
+            document.getElementById('resIncorrect').innerText = stats.incorrect;
+            document.getElementById('resNetScore').innerText = stats.netScore;
+
+            const accBruto = stats.answered > 0 ? Math.round((stats.correct / stats.answered) * 100) : 0;
+            const accLiquido = Math.round((stats.netScore / 30) * 100);
+
+            document.getElementById('resAccBruto').innerText = `${accBruto}%`;
+            document.getElementById('resAccLiquido').innerText = `${accLiquido}% (${stats.netScore} / 30 pts)`;
+
+            const hrs = String(Math.floor(secondsElapsed / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            document.getElementById('resTimeSpent').innerText = `${hrs}:${mins}:${secs}`;
+
+            document.getElementById('resultModal').classList.remove('hidden');
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+            // Switch to study mode on review to inspect all explanations
+            setMode('study');
+        }
+
+        function restartQuiz() {
+            userAnswers = new Array(30).fill(null);
+            userBookmarks = new Array(30).fill(false);
+            secondsElapsed = 0;
+            closeResultModal();
+            loadQuestion(0);
+            updateStats();
+        }
+    </script>
+</body>
+</html>
